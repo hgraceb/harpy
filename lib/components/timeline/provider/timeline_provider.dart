@@ -27,7 +27,7 @@ part 'timeline_provider.freezed.dart';
 /// * [MentionsTimelineNotifier]
 /// * [UserTimelineNotifier]
 abstract class TimelineNotifier<T extends Object>
-    extends StateNotifier<TimelineState<T>> with RequestLock, LoggerMixin {
+    extends StateNotifier<TimelineState<T>> with LoggerMixin {
   TimelineNotifier({
     required this.ref,
     required this.twitterApi,
@@ -134,8 +134,6 @@ abstract class TimelineNotifier<T extends Object>
   }
 
   Future<void> loadOlder() async {
-    if (lock()) return;
-
     final currentState = state;
 
     if (currentState is TimelineStateData<T>) {
@@ -148,7 +146,8 @@ abstract class TimelineNotifier<T extends Object>
 
       log.fine('loading older timeline tweets');
 
-      state = TimelineState.loadingMore(data: currentState);
+      final loading = TimelineState<T>.loadingMore(data: currentState);
+      state = loading;
 
       String? newMaxId;
 
@@ -160,6 +159,7 @@ abstract class TimelineNotifier<T extends Object>
           .then((tweets) => handleTweets(tweets, filter))
           .handleError((e, st) => twitterErrorHandler(ref, e, st));
 
+      if (!mounted || !identical(state, loading)) return;
       if (tweets != null) {
         log.fine('found ${tweets.length} older tweets');
 
@@ -169,11 +169,8 @@ abstract class TimelineNotifier<T extends Object>
           isInitialResult: false,
         );
       } else {
-        // re-yield result state with previous tweets but new max id
-        state = currentState.copyWith(
-          maxId: newMaxId,
-          isInitialResult: false,
-        );
+        // Keep the cursor so that a transient error can be retried.
+        state = currentState;
       }
     }
   }
@@ -308,10 +305,15 @@ class TimelineState<T extends Object> with _$TimelineState {
 }
 
 extension TimelineStateExtension on TimelineState {
-  bool get canLoadMore => maybeMap(
-        data: (value) => value.maxId != null && value.maxId != '0',
-        orElse: () => false,
-      );
+  String? get nextPage {
+    final cursor = mapOrNull(
+      data: (value) => value.maxId,
+      loadingMore: (value) => value.data.maxId,
+    );
+    return cursor == '0' ? null : cursor;
+  }
+
+  bool get canLoadMore => this is TimelineStateData && nextPage != null;
 
   BuiltList<LegacyTweetData> get tweets => maybeMap(
         data: (value) => value.tweets,

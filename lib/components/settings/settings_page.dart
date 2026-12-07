@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:harpy/components/components.dart';
 import 'package:harpy/core/core.dart';
+import 'package:harpy/demo/demo_mode.dart';
+import 'package:harpy/demo/demo_scenarios.dart';
 import 'package:rby/rby.dart';
 
 class SettingsPage extends ConsumerWidget {
@@ -112,6 +114,28 @@ class _OtherSettingsCard extends ConsumerWidget {
     return ExpansionCard(
       title: const Text('other'),
       children: [
+        RbyListTile(
+          leading: const Icon(FeatherIcons.activity),
+          title: const Text('demo scenarios'),
+          subtitle: const Text('choose a network condition'),
+          onTap: () async {
+            final scenarios = ref.read(demoScenariosProvider);
+            final choice = await showDialog<DemoScenario>(
+              context: context,
+              builder: (context) => SimpleDialog(
+                title: Text('Demo scenarios · seed ${scenarios.seed}'),
+                children: [
+                  for (final value in DemoScenario.values)
+                    SimpleDialogOption(
+                      onPressed: () => Navigator.pop(context, value),
+                      child: Text(value.label),
+                    ),
+                ],
+              ),
+            );
+            if (choice != null) scenarios.select(choice);
+          },
+        ),
         RbyListTile(
           leading: const Icon(FeatherIcons.sliders),
           title: const Text('general'),

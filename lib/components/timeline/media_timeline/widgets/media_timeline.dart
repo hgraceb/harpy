@@ -34,7 +34,7 @@ class _MediaTimelineState extends ConsumerState<MediaTimeline> {
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(homeTimelineProvider.notifier).loadInitial();
+      if (mounted) ref.read(widget.provider.notifier).loadInitial();
     });
   }
 
@@ -67,8 +67,7 @@ class _MediaTimelineState extends ConsumerState<MediaTimeline> {
       controller: _controller,
       bottomPadding: widget.scrollToTopOffset,
       child: LoadMoreHandler(
-        controller: _controller!,
-        listen: timelineState.canLoadMore,
+        nextPage: timelineState.nextPage,
         onLoadMore: timelineNotifier.loadOlder,
         child: CustomScrollView(
           key: const PageStorageKey('media_timeline'),

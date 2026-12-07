@@ -81,3 +81,15 @@ Some interesting features of the app include:
 ### Development / Setup
 
 Follow the [project setup for building harpy](https://github.com/robertodoering/harpy/wiki/Project-setup-for-building-harpy) instructions to get the project running.
+
+### Local Twitter simulation
+
+Use Flutter 3.13.9 and JDK 17. All builds use simulated Twitter data and save your posts, likes and follows between sessions.
+
+```sh
+flutter pub get
+dart run build_runner build --delete-conflicting-outputs
+flutter run --release --flavor pro --dart-define=flavor=pro
+```
+
+Open **Settings → Other → demo scenarios** to try random network errors or trigger a specific failure. Add `--dart-define=demo_seed=7` to try a different dataset.

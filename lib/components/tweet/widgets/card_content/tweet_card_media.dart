@@ -184,8 +184,20 @@ String mediaHeroTag(
   required MediaData media,
   int? index,
 }) {
-  final routeSettings = ModalRoute.of(context)?.settings;
+  return mediaHeroTagForRoute(
+    ModalRoute.of(context)?.settings,
+    tweet: tweet,
+    media: media,
+    index: index,
+  );
+}
 
+String mediaHeroTagForRoute(
+  RouteSettings? routeSettings, {
+  required LegacyTweetData tweet,
+  required MediaData media,
+  int? index,
+}) {
   final buffer = StringBuffer('${tweet.hashCode}${media.hashCode}');
 
   if (routeSettings is RbyPage && routeSettings.key is ValueKey) {

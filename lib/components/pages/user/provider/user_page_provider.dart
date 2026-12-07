@@ -1,11 +1,11 @@
 import 'package:dart_twitter_api/twitter_api.dart' as v1;
 import 'package:flutter/widgets.dart';
 import 'package:harpy/api/api.dart';
+import 'package:harpy/api/twitter/relationship_action.dart';
 import 'package:harpy/components/components.dart';
 import 'package:harpy/core/core.dart';
 import 'package:rby/rby.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:twitter_api_v2/twitter_api_v2.dart' as v2;
 
 part 'user_page_provider.g.dart';
 
@@ -14,14 +14,14 @@ class UserPageNotifier extends _$UserPageNotifier {
   late AuthenticationState _auth;
   late LanguagePreferences _languagePreferences;
   late TranslateService _translateService;
-  late v2.TwitterApi _twitterApiV2;
+  late ChangeRelationship _changeRelationship;
 
   @override
   Future<UserPageData> build(String handle) async {
     _auth = ref.watch(authenticationStateProvider);
     _languagePreferences = ref.watch(languagePreferencesProvider);
     _translateService = ref.watch(translateServiceProvider);
-    _twitterApiV2 = ref.watch(twitterApiV2Provider);
+    _changeRelationship = ref.watch(changeRelationshipProvider);
     final twitterApiV1 = ref.watch(twitterApiV1Provider);
 
     final responses = await Future.wait([
@@ -129,8 +129,8 @@ class UserPageNotifier extends _$UserPageNotifier {
       followingRequested: data.user.isProtected ? true : null,
     );
 
-    await _twitterApiV2.users
-        .createFollow(userId: _auth.user!.id, targetUserId: data.user.id)
+    await _changeRelationship(
+            RelationshipAction.follow, _auth.user!.id, data.user.id)
         .handleError(
       (e, st) {
         twitterErrorHandler(ref, e, st);
@@ -156,8 +156,8 @@ class UserPageNotifier extends _$UserPageNotifier {
       followingRequested: false,
     );
 
-    await _twitterApiV2.users
-        .destroyFollow(userId: _auth.user!.id, targetUserId: data.user.id)
+    await _changeRelationship(
+            RelationshipAction.unfollow, _auth.user!.id, data.user.id)
         .handleError(
       (e, st) {
         twitterErrorHandler(ref, e, st);
@@ -185,8 +185,8 @@ class UserPageNotifier extends _$UserPageNotifier {
       followingRequested: false,
     );
 
-    await _twitterApiV2.users
-        .createBlock(userId: _auth.user!.id, targetUserId: data.user.id)
+    await _changeRelationship(
+            RelationshipAction.block, _auth.user!.id, data.user.id)
         .handleError(
       (e, st) {
         twitterErrorHandler(ref, e, st);
@@ -214,8 +214,8 @@ class UserPageNotifier extends _$UserPageNotifier {
       followingRequested: false,
     );
 
-    await _twitterApiV2.users
-        .destroyBlock(userId: _auth.user!.id, targetUserId: data.user.id)
+    await _changeRelationship(
+            RelationshipAction.unblock, _auth.user!.id, data.user.id)
         .handleError(
       (e, st) {
         twitterErrorHandler(ref, e, st);
@@ -237,8 +237,8 @@ class UserPageNotifier extends _$UserPageNotifier {
 
     state = state.copyWithRelationshipField(muting: true);
 
-    await _twitterApiV2.users
-        .createMute(userId: _auth.user!.id, targetUserId: data.user.id)
+    await _changeRelationship(
+            RelationshipAction.mute, _auth.user!.id, data.user.id)
         .handleError(
       (e, st) {
         twitterErrorHandler(ref, e, st);
@@ -256,8 +256,8 @@ class UserPageNotifier extends _$UserPageNotifier {
 
     state = state.copyWithRelationshipField(muting: false);
 
-    await _twitterApiV2.users
-        .destroyMute(userId: _auth.user!.id, targetUserId: data.user.id)
+    await _changeRelationship(
+            RelationshipAction.unmute, _auth.user!.id, data.user.id)
         .handleError(
       (e, st) {
         twitterErrorHandler(ref, e, st);

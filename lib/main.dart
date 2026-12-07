@@ -4,18 +4,15 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:harpy/components/components.dart';
 import 'package:harpy/core/core.dart';
+import 'package:harpy/demo/demo_mode.dart';
 import 'package:rby/rby.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The app can be built with the 'free' or 'pro' flavor by running
 /// `flutter run --flavor free --dart-define=flavor=free` or
 /// `flutter run --flavor pro --dart-define=flavor=pro` respectively.
-///
-/// Additionally a twitter api key is required for authentication and can be
-/// specified using
-/// `--dart-define=twitter_consumer_key=your_consumer_key` and
-/// `--dart-define=twitter_consumer_secret=your_consumer_secret`.
 Future<void> main() async {
+  SharedPreferences.setPrefix('flutter.harpy-demo.');
   // ErrorHandler will run the app and handle uncaught errors
   ErrorHandler(
     builder: () async {
@@ -29,6 +26,7 @@ Future<void> main() async {
       return ProviderScope(
         overrides: [
           sharedPreferencesProvider.overrideWithValue(sharedPreferences),
+          ...await demoOverrides(sharedPreferences),
         ],
         observers: [ProviderLogger()],
         child: const HarpyApp(),

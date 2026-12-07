@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
 
-class HarpyPhotoGallery extends StatelessWidget {
+class HarpyPhotoGallery extends StatefulWidget {
   const HarpyPhotoGallery({
     required this.builder,
     required this.itemCount,
@@ -18,22 +18,35 @@ class HarpyPhotoGallery extends StatelessWidget {
   final ValueChanged<int>? onPageChanged;
 
   @override
+  State<HarpyPhotoGallery> createState() => _HarpyPhotoGalleryState();
+}
+
+class _HarpyPhotoGalleryState extends State<HarpyPhotoGallery> {
+  late final _controller = PageController(initialPage: widget.initialIndex);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return PhotoViewGallery.builder(
-      itemCount: itemCount,
-      pageController: PageController(initialPage: initialIndex),
+      itemCount: widget.itemCount,
+      pageController: _controller,
       backgroundDecoration: const BoxDecoration(color: Colors.transparent),
-      onPageChanged: onPageChanged,
+      onPageChanged: widget.onPageChanged,
       builder: (_, index) => PhotoViewGalleryPageOptions.customChild(
         initialScale: PhotoViewComputedScale.covered,
         minScale: PhotoViewComputedScale.contained,
         maxScale: PhotoViewComputedScale.covered * 3,
         scaleStateCycle: _scaleStateCycle,
-        disableGestures: !enableGestures,
+        disableGestures: !widget.enableGestures,
         child: Stack(
           children: [
             GestureDetector(onTap: Navigator.of(context).pop),
-            Center(child: builder(context, index)),
+            Center(child: widget.builder(context, index)),
           ],
         ),
       ),

@@ -13,15 +13,13 @@ final mediaTimelineProvider = Provider.autoDispose
     final connectivity = ref.watch(connectivityProvider);
 
     final entries = <MediaTimelineEntry>[];
+    final urls = <String>{};
 
     for (final tweet in tweets) {
       for (final media in tweet.media) {
         final url = media.appropriateUrl(mediaPreferences, connectivity);
 
-        if (!entries.any(
-          (entry) =>
-              entry.media.appropriateUrl(mediaPreferences, connectivity) == url,
-        )) {
+        if (urls.add(url)) {
           entries.add(MediaTimelineEntry(tweet: tweet, media: media));
         }
       }

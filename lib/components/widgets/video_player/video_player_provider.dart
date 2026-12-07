@@ -46,10 +46,7 @@ class VideoPlayerNotifier extends StateNotifier<VideoPlayerState> {
         super(const VideoPlayerState.uninitialized()) {
     _quality = urls.keys.first;
 
-    _controller = VideoPlayerController.network(
-      urls[_quality]!,
-      videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
-    );
+    _controller = _createController(urls[_quality]!);
   }
 
   final BuiltMap<String, String> _urls;
@@ -62,14 +59,20 @@ class VideoPlayerNotifier extends StateNotifier<VideoPlayerState> {
   late VideoPlayerController _controller;
   VideoPlayerController get controller => _controller;
 
+  VideoPlayerController _createController(String url) =>
+      VideoPlayerController.network(
+        url,
+        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+      );
+
   void _controllerListener() {
     if (!mounted) return;
     Wakelock.toggle(enable: _controller.value.isPlaying);
 
-    if (!_controller.value.isInitialized) {
-      state = const VideoPlayerState.uninitialized();
-    } else if (_controller.value.hasError) {
+    if (_controller.value.hasError) {
       state = VideoPlayerState.error(_controller.value.errorDescription!);
+    } else if (!_controller.value.isInitialized) {
+      state = const VideoPlayerState.uninitialized();
     } else {
       state = VideoPlayerState.data(
         quality: _quality,
@@ -88,6 +91,11 @@ class VideoPlayerNotifier extends StateNotifier<VideoPlayerState> {
 
   /// Starts loading the video and then plays it.
   Future<void> initialize({double volume = 1}) async {
+    if (state is! VideoPlayerStateUninitialized &&
+        state is! VideoPlayerStateError) {
+      return;
+    }
+    final retry = state is VideoPlayerStateError;
     state = const VideoPlayerState.loading();
 
     final startVideoPlaybackMuted =
@@ -97,14 +105,26 @@ class VideoPlayerNotifier extends StateNotifier<VideoPlayerState> {
       volume = 0;
     }
 
-    await _controller
-        .initialize()
-        .then((_) => _controller.addListener(_controllerListener))
-        .then((_) => _controller.setVolume(volume))
-        .then((_) => _controller.setLooping(_loop))
-        .then((_) => _onInitialized?.call())
-        .then((_) => togglePlayback())
-        .handleError(logErrorHandler);
+    try {
+      if (retry) {
+        _controller.removeListener(_controllerListener);
+        await _controller.dispose();
+        if (!mounted) return;
+        _controller = _createController(_urls[_quality]!);
+      }
+      final controller = _controller;
+      await controller.initialize();
+      if (!mounted) return;
+      await controller.setVolume(volume);
+      await controller.setLooping(_loop);
+      if (!mounted || controller != _controller) return;
+      controller.addListener(_controllerListener);
+      _onInitialized?.call();
+      await controller.play();
+    } catch (error, stack) {
+      if (mounted) state = VideoPlayerState.error(error.toString());
+      logErrorHandler(error, stack);
+    }
   }
 
   Future<void> togglePlayback() {
@@ -152,10 +172,7 @@ class VideoPlayerNotifier extends StateNotifier<VideoPlayerState> {
 
       final oldController = _controller;
 
-      final controller = VideoPlayerController.network(
-        url,
-        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
-      );
+      final controller = _createController(url);
 
       _quality = quality;
 

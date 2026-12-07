@@ -29,6 +29,7 @@ class MediaTimelineMediaList extends ConsumerWidget {
       ),
       delegate: SliverChildBuilderDelegate(
         (context, index) => _MediaEntryItem(
+          key: ValueKey(entries[index].media.bestUrl),
           entries: entries,
           index: index,
         ),
@@ -40,6 +41,7 @@ class MediaTimelineMediaList extends ConsumerWidget {
 
 class _MediaEntryItem extends ConsumerStatefulWidget {
   const _MediaEntryItem({
+    super.key,
     required this.entries,
     required this.index,
   });
@@ -71,65 +73,57 @@ class _MediaEntryItemState extends ConsumerState<_MediaEntryItem> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final entry = widget.entries[widget.index];
     final provider = tweetProvider(entry.tweet.originalId);
-
-    var tweet = ref.watch(provider) ?? entry.tweet;
-    var tweetNotifier = ref.watch(provider.notifier);
-
-    var delegates = defaultTweetDelegates(tweet, tweetNotifier);
-
+    final tweet = ref.watch(provider) ?? entry.tweet;
     return MediaTimelineMedia(
       entry: entry,
-      delegates: delegates,
-      onTap: () => Navigator.of(context).push<void>(
-        HeroDialogRoute(
-          builder: (_) => MediaGallery(
-            initialIndex: widget.index,
-            itemCount: widget.entries.length,
+      delegates: defaultTweetDelegates(tweet, ref.watch(provider.notifier)),
+      onTap: _openGallery,
+    );
+  }
+
+  void _openGallery() {
+    final entries = widget.entries;
+    final initialIndex = widget.index;
+    final radius = Theme.of(context).shape.borderRadius;
+    final sourceRoute = ModalRoute.of(context)?.settings;
+    Navigator.of(context).push<void>(
+      HeroDialogRoute(
+        builder: (_) => Consumer(
+          builder: (_, galleryRef, __) => MediaGallery(
+            initialIndex: initialIndex,
+            itemCount: entries.length,
             actions: _mediaTimelineOverlayActions,
             builder: (index) {
-              final provider = tweetProvider(
-                widget.entries[index].tweet.originalId,
-              );
-              tweet = ref.read(provider) ?? widget.entries[index].tweet;
-
-              // We need to initialize the tweet in case it's not yet
-              // initialized. This can happen if the user scroll the gallery and
-              // reaches uninitialized tweets.
-              SchedulerBinding.instance.addPostFrameCallback((_) {
-                tweetNotifier = ref.read(provider.notifier)
-                  ..initialize(widget.entries[index].tweet);
-              });
-
-              delegates = defaultTweetDelegates(
-                tweet,
-                tweetNotifier,
-              );
-
+              final entry = entries[index];
+              final provider = tweetProvider(entry.tweet.originalId);
+              final notifier = galleryRef.read(provider.notifier);
+              final current = galleryRef.read(provider);
+              if (current == null) {
+                SchedulerBinding.instance.addPostFrameCallback(
+                  (_) => notifier.initialize(entry.tweet),
+                );
+              }
+              final tweet = current ?? entry.tweet;
+              final tag =
+                  'media${mediaHeroTagForRoute(sourceRoute, tweet: entry.tweet, media: entry.media)}';
               return MediaGalleryEntry(
                 tweet: tweet,
-                delegates: delegates,
-                media: widget.entries[index].media,
+                delegates: defaultTweetDelegates(tweet, notifier),
+                media: entry.media,
                 builder: (_) {
-                  final heroTag = 'media${mediaHeroTag(
-                    context,
-                    tweet: tweet,
-                    media: widget.entries[index].media,
-                  )}';
-
-                  switch (widget.entries[index].media.type) {
+                  switch (entry.media.type) {
                     case MediaType.image:
                       return TweetGalleryImage(
-                        media: widget.entries[index].media,
-                        heroTag: heroTag,
-                        borderRadius: theme.shape.borderRadius,
+                        media: entry.media,
+                        heroTag: tag,
+                        borderRadius: radius,
                       );
                     case MediaType.gif:
-                      return TweetGif(tweet: tweet, heroTag: heroTag);
+                      return TweetGif(tweet: tweet, heroTag: tag);
                     case MediaType.video:
-                      return TweetGalleryVideo(tweet: tweet, heroTag: heroTag);
+                      return TweetGalleryVideo(tweet: tweet, heroTag: tag);
                   }
                 },
               );

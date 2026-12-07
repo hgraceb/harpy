@@ -177,8 +177,7 @@ class _TimelineState extends ConsumerState<Timeline> {
               ],
             ),
             orElse: () => LoadMoreHandler(
-              controller: _controller!,
-              listen: state.canLoadMore,
+              nextPage: state.nextPage,
               onLoadMore: notifier.loadOlder,
               child: TweetList(
                 state.tweets.toList(),

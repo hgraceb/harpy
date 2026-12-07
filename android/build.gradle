@@ -21,6 +21,13 @@ allprojects {
   repositories {
     google()
     mavenCentral()
+    // The mobile-ffmpeg release used by flutter_ffmpeg was published to JCenter.
+    exclusiveContent {
+      forRepository {
+        maven { url 'https://maven.aliyun.com/repository/jcenter' }
+      }
+      filter { includeModule 'com.arthenica', 'mobile-ffmpeg-full-gpl' }
+    }
   }
 }
 

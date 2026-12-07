@@ -93,7 +93,7 @@ class _MediaOverlayState extends ConsumerState<MediaGalleryOverlay>
   @override
   void dispose() {
     _observer?.unsubscribe(this);
-
+    _controller.dispose();
     super.dispose();
   }
 
