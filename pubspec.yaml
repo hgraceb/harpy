@@ -17,7 +17,7 @@ dependencies:
   connectivity_plus: ^4.0.1
   cupertino_icons: ^1.0.4
   dart_twitter_api: ^0.5.8
-  # dart_twitter_api:
+  # dart_twitter_api: 
   #   path: ../twitter_api
   device_info_plus: ^8.0.0
   download_manager:
@@ -76,7 +76,7 @@ dependencies:
   sliver_tools: ^0.2.6
   smooth_page_indicator: ^1.0.0+2
   super_sliver_list:
-    git:
+    git: 
       url: https://github.com/superlistapp/super_sliver_list
       ref: 196abe17bae1803435d3112fd11c58ef4c2d577e
   timeago: ^3.0.2
@@ -84,7 +84,7 @@ dependencies:
   twitter_api_v2:
     # TODO: use pub when version 4.5.1+ is published
     git: https://github.com/robertodoering/twitter-api-v2
-
+      
   twitter_webview_auth: ^0.1.1
   url_launcher: ^6.0.10
   uuid: ^3.0.5
@@ -109,12 +109,8 @@ dev_dependencies:
   mocktail: ^0.3.0
   riverpod_generator: ^1.0.6
 
-dependency_overrides:
+dependency_overrides:  
   intl: ^0.18.0
-  http:
-    path: packages/http
-  twitter_webview_auth:
-    path: packages/twitter_webview_auth
 
 flutter:
   uses-material-design: true
@@ -123,7 +119,6 @@ flutter:
     - assets/flare/
     - assets/changelogs/free/
     - assets/changelogs/
-    - packages/http/assets/
 
   fonts:
     - family: Comfortaa

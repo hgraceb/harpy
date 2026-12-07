@@ -620,10 +620,11 @@ packages:
   http:
     dependency: "direct main"
     description:
-      path: "packages/http"
-      relative: true
-    source: path
-    version: "0.13.5"
+      name: http
+      sha256: "5895291c13fa8a3bd82e76d5627f69e0d85ca6a30dcac95c4ea19a5d555879c2"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.13.6"
   http_multi_server:
     dependency: transitive
     description:
@@ -1396,9 +1397,10 @@ packages:
   twitter_webview_auth:
     dependency: "direct main"
     description:
-      path: "packages/twitter_webview_auth"
-      relative: true
-    source: path
+      name: twitter_webview_auth
+      sha256: "12e8b92e5c91e81869e6074dcfd1288799d62762874ad13207734cb16e9894a9"
+      url: "https://pub.dev"
+    source: hosted
     version: "0.1.1"
   typed_data:
     dependency: transitive
